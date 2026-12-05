@@ -1,7 +1,7 @@
 # cstack adapter: any other app
 
 Read `AGENTS.md` first. Use this file in an app that has no adapter of its own,
-for example Gemini CLI, OpenCode, Cursor, or a harness that runs local models.
+for example OpenCode, Cursor, or a harness that runs local models. The Gemini CLI has its own adapter, `adapters/gemini-cli.md`.
 It assumes only that the app reads an `AGENTS.md` file, can read files, and can run shell commands.
 
 ## Install
@@ -31,7 +31,8 @@ It assumes only that the app reads an `AGENTS.md` file, can read files, and can 
 | `subagent_type: "comment-sicko"` | Tell the subagent to read `<cstack root>/agents/comment-sicko.md` first. |
 | `subagent_type: generalPurpose` | A general subagent. |
 | `readonly: true` | Tell the subagent not to edit files. |
-| `model: <tier>` | The model for that tier. See "Models". |
+| `model: <tier> <level>`, such as `strong high` | The model for that tier, at that reasoning level if your app has one. See "Models". |
+| A `gemini`, `codex`, or `claude` entry | Run it through the relay in `AGENTS.md` ("Cross-vendor entries"). |
 | Reasoning level, effort | Use your app's effort or thinking setting if it has one. Otherwise ignore it. |
 | Fast mode, `run_in_background`, `readonly: false`, `environment` | Use the closest feature your app has, or ignore it. |
 | `AskQuestion` | Ask in chat with short numbered options, and mark your recommendation. |
@@ -41,7 +42,7 @@ It assumes only that the app reads an `AGENTS.md` file, can read files, and can 
 
 ## Without subagents
 
-Panels (arena, architect, interrogate) and swarms need several independent views.
+Panels (arena, interrogate) and swarms need several independent views.
 If your app cannot spawn subagents, run each panel seat yourself, one at a time, and write each seat's answer before you read the next brief.
 Say in the report that the views were not independent.
 Cross-vendor entries (see `AGENTS.md`) still give independent views when those command-line tools are installed.
@@ -64,5 +65,5 @@ Cross-vendor entries (see `AGENTS.md`) still give independent views when those c
 | `small` | The `<app> small:` line, else `fast`. |
 | `inherit` | This session's model. |
 
-`<app>` is a short name you pick for your app, such as `gemini` or `opencode`. Use the same name every time.
+`<app>` is a short name you pick for your app, such as `opencode`. Use the same name every time.
 See "Small and local models" in `AGENTS.md` before you map a tier to a small model.
