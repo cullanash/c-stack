@@ -12,7 +12,8 @@ Each app also has an adapter in `adapters/` that maps Cursor tools, paths, and m
 |---|---|
 | Claude Code | `adapters/claude-code.md` |
 | Codex (CLI or desktop app) | `adapters/codex.md` |
-| Any other app (Gemini CLI, OpenCode, Cursor, a local-model harness, and so on) | `adapters/generic.md` |
+| Gemini CLI | `adapters/gemini-cli.md` |
+| Any other app (OpenCode, Cursor, a local-model harness, and so on) | `adapters/generic.md` |
 
 Paths are relative to the cstack root. The session context names the root.
 If the session context already includes your adapter, do not read it again.
@@ -36,31 +37,43 @@ Apply your adapter every time a cstack skill names a Cursor tool, path, or model
 
 ## Models
 
-Skills name a model tier, not a model.
+Skills name a model tier and a reasoning level, such as `strong high`, not a model.
 Your adapter maps each tier to a real model in your app.
 
 | Tier | Meaning | pstack's original |
 |---|---|---|
-| `strong` | Best judgment. Plans, reviews, prose, the hardest code. | Opus |
-| `fast` | Quick and good at code. Delegates, explorers, swarm workers. | Grok |
+| `strong` | The main model. Code, prose, judgment, swarm workers, verification. | Opus 5.5 |
+| `fast` | A second model with a different view, for panel seats. | Fable 5.2 (Grok before pstack 0.15.42) |
 | `small` | Optional. Cheap bulk work, such as a local model. | none |
 | `inherit` | The parent session's model. | `inherit-parent`, `auto` |
 
+A role can also name a cross-vendor entry, `claude`, `codex`, or `gemini`. pstack's Gemini 4 Neon seat is the `gemini` entry. See "Cross-vendor entries" below.
+
+Skill text sometimes names pstack's models. Read the names this way:
+
+| Skill text says | Means |
+|---|---|
+| Opus 5.5 | `strong` |
+| Fable 5.2 as a panel seat | `fast` |
+| The Fable exception (outside a panel, only when the user names it or two `strong xhigh` runs of the same brief failed) | A model above `strong`. In Claude Code that is `fable`, on plans that include it. Where your app has none, skip the escalation and say so in one line. |
+| Gemini 4 Neon, a Gemini seat | The `gemini` entry |
+| A `-fast` slug, "Opus 5.5 always runs its `-fast` slug" | Ignore. It is a Cursor speed mode. |
+
 cstack reads `~/.cstack/models.md`. Run `setup-cstack` to write it.
-Each role line can name a tier, a real model, or `inherit`.
+Each role line names a tier, a real model, `inherit`, or a cross-vendor entry, and can add a level after it (`strong high`). A panel role takes a list.
 Lines that start with an app name (`claude-code strong: opus`) map a tier for that app.
 If the file or a line is missing, use these defaults:
 
 | Role | Default |
 |---|---|
-| Code delegates (feature, refactoring, bug-fix, perf-issue, hillclimb) | `fast` |
-| Hardest tasks | `strong` |
-| Judgment and prose | `strong` |
-| Explorers and investigators (`how`, `why`) | `fast` |
-| Explainers and synthesizers | `strong` |
-| Swarm workers | `fast` |
-| Panels (arena, architect, interrogate) | `strong, fast`. One subagent per entry. |
+| `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb` | `strong xhigh` |
+| `judgment and prose` | `strong xhigh` |
+| `swarm workers` (also trivial mechanical edits and verification) | `strong high` |
+| `arena runners` | `fast high, strong high, gemini xhigh`. One subagent per entry. |
+| `arena cross-judge pool` | `strong high, gemini xhigh` |
+| `interrogate reviewers` | `fast high, strong high, gemini xhigh`. One subagent per entry. |
 
+pstack retired the `hardest tasks`, `how`, `why`, `reflect`, and `architect runners` roles. Ignore those lines in an older file.
 Older installs may have `~/.claude/cstack-models.md` instead. Read it the same way. Its values are Claude models.
 
 ### Small and local models
@@ -73,26 +86,36 @@ Give `small` only bulk jobs: reading code, searching, and simple edits that a `s
 
 pstack picks a reasoning level for each subagent.
 
-- Start from the `effort` line in `~/.cstack/models.md`. If it is missing, start at `xhigh`.
-- The ladder is `max` > `xhigh` > `high` > `medium` > `low`.
-- Follow poteto-mode's "Match the model to the job" rule: up one step for the hardest work, down one for judgment, down two or more for routine work.
-- Verification workers keep the starting effort.
+- Start from the role's level. The `# budget` line in `~/.cstack/models.md` moves every level: `large` keeps it, `medium` lowers it one step, `small` lowers it two. With no budget line, use `large`.
+- The ladder is `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`.
+- Follow poteto-mode's "Match the model to the job" rule: up one step for the hardest work (to `xhigh` at most), down one for judgment, down two or more for routine work. Panel seats keep their listed level.
+- Verification runs on the `swarm workers` model and level.
+- A file with no `# defaults: 3` line comes from an older setup. Keep honoring its role lines. Read its `effort` line as the budget: `max` or `xhigh` is `large`, `high` is `medium`, lower is `small`. Tell the user once per session to rerun `setup-cstack`.
 - Your adapter says how to set effort. If your app has no effort setting, skip this.
 
-### Cross-vendor panel entries (optional)
+### Cross-vendor entries
 
 pstack gets its best review signal from different model families.
-A panel entry can name another vendor's command-line tool: `claude`, `codex`, or `gemini`.
-For such an entry, spawn a `fast` subagent and tell it to run the review through that tool with the shell.
-Examples: `claude -p "<prompt>"`, `codex exec "<prompt>"`, `gemini -p "<prompt>"`.
+A role entry of `claude`, `codex`, or `gemini` runs that vendor's command-line tool.
+For such an entry, spawn a `strong medium` subagent that only relays: it runs the tool with the shell, waits, and returns the output unedited.
+A review seat runs read-only. A seat that edits files, such as an arena runner, works in its own worktree.
+
+| Entry | Command |
+|---|---|
+| `claude` | `claude -p "<prompt>"` |
+| `codex` | `codex exec "<prompt>"` |
+| `gemini <level>` | `gemini -m gemini-4-neon-<level> -p "<prompt>"`. Add `--approval-mode plan` for a read-only seat, or `--approval-mode yolo` for a seat that edits in its own worktree. |
+
+The Gemini CLI has no effort flag. `setup-cstack` adds one `gemini-4-neon-<level>` model alias per level to `~/.gemini/settings.json`.
+If the CLI rejects `gemini-4-neon-<level>`, run `-m gemini-4-neon`, which uses Neon's default level (`high`), and say so in the report.
 If the tool is not installed, skip the entry and say so in the report.
 
 ### Model families
 
-Some skills compare model families. Arena's cross-judge must come from a family other than the parent's.
-A tier counts as the family of the model your adapter maps it to. A cross-vendor entry counts as that vendor (`claude`, `codex` is OpenAI, `gemini` is Google).
-In an app where every tier maps to one vendor, such as Claude Code or Codex, the default pool `strong, fast` has no other family, so arena skips its judge and says so.
-To keep the judge, add a cross-vendor entry to the `arena cross-judge pool` line, such as `strong, fast, codex` in Claude Code or `strong, fast, claude` in Codex.
+Some skills compare model families. Arena's cross-judge must come from a vendor other than the parent's.
+A tier counts as the vendor of the model your adapter maps it to. `fast` mapped to `fable` is still Claude. A cross-vendor entry counts as that vendor (`claude`, `codex` is OpenAI, `gemini` is Google).
+The default pool `strong high, gemini xhigh` gives Claude Code and Codex a Gemini 4 Neon judge when the Gemini CLI is installed. Without it, arena skips its judge and says so.
+In the Gemini CLI, `strong` is also Google, so add `claude` or `codex` to the pool to keep the judge.
 
 ## The control skill
 
