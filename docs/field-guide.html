@@ -169,7 +169,8 @@ footer{margin-top:48px;font-size:13px;color:var(--faint)}
       <div class="prompt">/plugin install cstack@cstack<button class="copy" type="button">Copy</button></div>
       <p><strong>Codex.</strong> Run this in your terminal. Then install <code>cstack</code> from <code>/plugins</code> in Codex.</p>
       <div class="prompt">codex plugin marketplace add cullanash/c-stack<button class="copy" type="button">Copy</button></div>
-      <p><strong>Gemini CLI.</strong> Clone cstack and follow the Install steps in <code>adapters/gemini-cli.md</code>. They link the skills into <code>~/.agents/skills</code>, add two subagents, and point <code>~/.gemini/GEMINI.md</code> at cstack.</p>
+      <p><strong>Gemini CLI.</strong> Run this in your terminal. It installs cstack as a Gemini CLI extension.</p>
+      <div class="prompt">gemini extensions install https://github.com/cullanash/c-stack<button class="copy" type="button">Copy</button></div>
       <p><strong>Any other app</strong> (OpenCode, a local-model app). Run this in your terminal. Then paste the short block it prints into your app's <code>AGENTS.md</code>.</p>
       <div class="prompt">git clone https://github.com/cullanash/c-stack ~/cstack &amp;&amp; ~/cstack/scripts/install.sh &lt;your app's skills folder&gt;<button class="copy" type="button">Copy</button></div></li>
     <li><h3>Start a new session</h3><p>cstack loads its rules when a session starts. Close the current session and open a new one.</p>
