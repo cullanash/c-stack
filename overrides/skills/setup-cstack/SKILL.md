@@ -13,8 +13,7 @@ Read `AGENTS.md` ("Models") and your app's adapter before you start.
 
 ### 1. Name the app
 
-Use the `cstack app` line from the session context: `claude-code`, `codex`, or `generic`.
-If there is no session context and you run in the Gemini CLI, the app is `gemini`.
+Use the `cstack app` line from the session context: `claude-code`, `codex`, `gemini`, or `generic`.
 For `generic`, ask the user for a short app name (for example `opencode`). Use it as `<app>` below.
 
 ### 2. Load current state
@@ -115,7 +114,7 @@ Create `~/.cstack/` if it does not exist.
   ```
 
   Then offer to run `<cstack root>/scripts/install-codex-agents.sh`, which installs the `poteto-agent` and `comment-sicko` custom agents.
-- `gemini`: offer the steps in "Install" in `adapters/gemini-cli.md` that are not done yet: link the skills, install the subagents, and add the block to `~/.gemini/GEMINI.md`.
+- `gemini`: the extension loads cstack, so there is nothing to install. If the session context has no cstack section, tell the user to run `gemini extensions install https://github.com/cullanash/c-stack` and start a new session. If any copies from the manual install are left (see "Moving from the manual install" in `adapters/gemini-cli.md`), offer to remove them. Remove only links that point into a cstack clone, the two cstack agent files, and the `## cstack` block.
 - `generic`: offer to run `<cstack root>/scripts/install.sh <skills-folder>` for the app's skills folder, and to add the block it prints to the app's `AGENTS.md`.
 
 ### 9. Tell the user

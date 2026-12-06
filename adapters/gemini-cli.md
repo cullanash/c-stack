@@ -5,30 +5,38 @@ It was written against the Gemini CLI's own docs (version 0.72). If a tool named
 
 ## Install
 
-1. Clone cstack, for example to `~/cstack`.
-2. Run `~/cstack/scripts/install.sh ~/.agents/skills`. The Gemini CLI reads skills from `~/.agents/skills/`.
-3. Run `~/cstack/scripts/install-gemini-agents.sh`. It writes the `poteto-agent` and `comment-sicko` subagents to `~/.gemini/agents/`.
-4. Make the CLI read `AGENTS.md`. Either add this block to `~/.gemini/GEMINI.md`, or add `"AGENTS.md"` to `context.fileName` in `~/.gemini/settings.json`:
+```
+gemini extensions install https://github.com/cullanash/c-stack
+```
 
-   ```
-   ## cstack
-   cstack is installed at <cstack root>.
-   Before engineering work, read <cstack root>/AGENTS.md and <cstack root>/adapters/gemini-cli.md.
-   ```
+The extension adds every cstack skill, the `poteto-agent` and `comment-sicko` subagents, and `GEMINI.md`, which imports `AGENTS.md` and this adapter into every session.
+Start a new session, then ask the agent to run `setup-cstack`. It maps the tiers to Gemini models and can add the `gemini-4-neon-<level>` aliases.
+Run `gemini extensions update cstack` to update. To work from a local clone, run `gemini extensions link <path-to-cstack>` instead of `install`.
 
-5. Ask the agent to run `setup-cstack`. It maps the tiers to Gemini models and can add the `gemini-4-neon-<level>` aliases.
+The install prompt lists a `SessionStart` hook. That hook is for Claude Code and Codex. The Gemini CLI matches session events by exact name, so it never runs it. `GEMINI.md` loads cstack instead.
+
+### Moving from the manual install
+
+Older cstack versions installed into the Gemini CLI by hand. Remove those copies so that the extension's skills and subagents are the only ones:
+
+- The links in `~/.agents/skills/` that point into a cstack clone.
+- `~/.gemini/agents/poteto-agent.md` and `~/.gemini/agents/comment-sicko.md`.
+- The `## cstack` block in `~/.gemini/GEMINI.md`.
+
+`setup-cstack` offers to remove them.
 
 ## Loading skills
 
 - The CLI lists skills with `/skills list` and loads one with the `activate_skill` tool. The user can also name a skill in the prompt.
+- The Gemini CLI ignores `disable-model-invocation`, so every cstack skill is offered to you. Load only `poteto-mode` by yourself. Load another skill when the user names it or a skill you are running tells you to.
 - Read any other skill by path: `<cstack root>/skills/<name>/SKILL.md`.
 
 ## Tools
 
 | pstack says | Do this in the Gemini CLI |
 |---|---|
-| `Task` tool, `Task` call | Call the subagent as a tool, or write `@<agent>` in the prompt. Subagents cannot start subagents, so a subagent does its own sub-steps one at a time and says so. |
-| `subagent_type: "poteto-agent"` | The `poteto-agent` subagent. If it is not installed, use `generalist` and tell it to read `<cstack root>/agents/poteto-agent.md` first. |
+| `Task` tool, `Task` call | Call `invoke_agent` with the subagent's name, or write `@<agent>` in the prompt. Subagents cannot start subagents, so a subagent does its own sub-steps one at a time and says so. |
+| `subagent_type: "poteto-agent"` | The `poteto-agent` subagent. Put the cstack root in its prompt. Its file says `${CLAUDE_PLUGIN_ROOT}`, which the Gemini CLI does not fill in. If it is not installed, use `generalist` and tell it to read `<cstack root>/agents/poteto-agent.md` first. |
 | `subagent_type: "comment-sicko"` | The `comment-sicko` subagent. If it is not installed, use `generalist` and pass it `<cstack root>/agents/comment-sicko.md`. |
 | `subagent_type: generalPurpose` | The built-in `generalist` subagent. |
 | `readonly: true` | The built-in `codebase_investigator` subagent, and tell it not to edit files. |
@@ -40,7 +48,7 @@ It was written against the Gemini CLI's own docs (version 0.72). If a tool named
 | Todo list | The `write_todos` tool. |
 | Cursor plan mode | The `enter_plan_mode` tool, or `/plan`. |
 | Cursor `/loop` | Run `gemini -p "<prompt>"` in a shell loop or a scheduled script. |
-| Cursor Custom Mode, "Use as Mode" | Not needed. The `GEMINI.md` block makes poteto-mode the default. |
+| Cursor Custom Mode, "Use as Mode" | Not needed. cstack's `GEMINI.md` makes poteto-mode the default. |
 | `/visualize` | Draw a Mermaid diagram, or write a small HTML or SVG file and show a screenshot of it. |
 | `/create-skill` | The built-in `skill-creator` skill. |
 | Cursor built-in `/babysit` | Use the `babysit` playbook in `poteto-mode`. |
@@ -50,7 +58,7 @@ It was written against the Gemini CLI's own docs (version 0.72). If a tool named
 | pstack path | Gemini CLI path |
 |---|---|
 | `.cursor/skills/`, `~/.cursor/skills/` | `.agents/skills/`, `~/.agents/skills/` |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `<cstack root>` and `<cstack root>/plugin.json` |
+| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `<cstack root>` and `<cstack root>/gemini-extension.json` |
 | `.cursor/rules/*.mdc` | `GEMINI.md` |
 | `docs/guide/` | `<cstack root>/docs/guide/` |
 | Transcripts | `~/.gemini/tmp/<project hash>/chats/`. Read only this project's folder. If you cannot tell which folder is this project's, skip the step and say so. |
