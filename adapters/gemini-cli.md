@@ -1,7 +1,7 @@
 # cstack adapter: Gemini CLI
 
 Read `AGENTS.md` first. This file maps Cursor words in the skills to the Gemini CLI.
-It was written against the Gemini CLI's own docs (version 0.72). If a tool named here is missing, pick the closest one and say so in one line.
+It was written against the Gemini CLI's own docs (version 0.72) and checked on version 0.74. If a tool named here is missing, pick the closest one and say so in one line.
 
 ## Install
 
