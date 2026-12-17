@@ -169,13 +169,14 @@ footer{margin-top:48px;font-size:13px;color:var(--faint)}
       <div class="prompt">/plugin install cstack@cstack<button class="copy" type="button">Copy</button></div>
       <p><strong>Codex.</strong> Run this in your terminal. Then install <code>cstack</code> from <code>/plugins</code> in Codex.</p>
       <div class="prompt">codex plugin marketplace add cullanash/c-stack<button class="copy" type="button">Copy</button></div>
-      <p><strong>Any other app</strong> (Gemini CLI, OpenCode, a local-model app). Run this in your terminal. Then paste the short block it prints into your app's <code>AGENTS.md</code>.</p>
+      <p><strong>Gemini CLI.</strong> Clone cstack and follow the Install steps in <code>adapters/gemini-cli.md</code>. They link the skills into <code>~/.agents/skills</code>, add two subagents, and point <code>~/.gemini/GEMINI.md</code> at cstack.</p>
+      <p><strong>Any other app</strong> (OpenCode, a local-model app). Run this in your terminal. Then paste the short block it prints into your app's <code>AGENTS.md</code>.</p>
       <div class="prompt">git clone https://github.com/cullanash/c-stack ~/cstack &amp;&amp; ~/cstack/scripts/install.sh &lt;your app's skills folder&gt;<button class="copy" type="button">Copy</button></div></li>
     <li><h3>Start a new session</h3><p>cstack loads its rules when a session starts. Close the current session and open a new one.</p>
       <p>In Codex, also type <code>/hooks</code> one time and trust the cstack hook. Codex does not run a plugin's startup step until you trust it.</p></li>
-    <li><h3>Pick your models</h3><p>Run the setup skill. Answer its questions. The "balanced" budget is a good start. Run it once in each app you use. Your choices are saved for every project.</p>
+    <li><h3>Pick your models</h3><p>Run the setup skill. Answer its questions. The "large" budget is the default and a good start. Run it once in each app you use. Your choices are saved for every project.</p>
       <div class="prompt">/setup-cstack<button class="copy" type="button">Copy</button></div>
-      <p>cstack gives work to three kinds of model. <strong>Strong</strong> plans, reviews, and writes. <strong>Fast</strong> writes most of the code. <strong>Small</strong> is optional and does simple bulk work. Setup asks which of your models fills each role. A small local model is fine for bulk work, but never as the one that runs the plan.</p></li>
+      <p>cstack gives work to three kinds of model. <strong>Strong</strong> plans, writes the code, and reviews. <strong>Fast</strong> is a second model that sits on review panels, so a review gets more than one view. <strong>Small</strong> is optional and does simple bulk work. Setup asks which of your models fills each role. Review panels also get a Gemini 4 Neon seat when the Gemini CLI is installed. Setup checks for it. A small local model is fine for bulk work, but never as the one that runs the plan.</p></li>
     <li><h3>Let the agent use a browser</h3><p>For a web app, the agent must click through the real app to prove a change works. Add the Playwright browser tool. Run the line for your app in your terminal, not in the chat.</p>
       <div class="prompt">claude mcp add --scope user playwright -- npx @playwright/mcp@latest<button class="copy" type="button">Copy</button></div>
       <div class="prompt">codex mcp add playwright -- npx @playwright/mcp@latest<button class="copy" type="button">Copy</button></div>
@@ -248,8 +249,8 @@ footer{margin-top:48px;font-size:13px;color:var(--faint)}
     <div class="prompt">/poteto-mode add &lt;behavior&gt;. &lt;existing behavior&gt; stays the same. done means &lt;check&gt;. verify it in the app and show me the evidence.<button class="copy" type="button">Copy</button></div>
     <h3>What Claude does (Feature playbook)</h3>
     <ol class="steps">
-      <li><h3>Reads the code</h3><p>It runs <code>/how</code> on the part of the app you touch. It learns how it works now.</p></li>
-      <li><h3>Designs first</h3><p>It runs <code>/architect</code>. Several subagents sketch designs. Claude merges the best parts.</p></li>
+      <li><h3>Reads the code</h3><p>It traces the part of the app you touch. It learns how it works now.</p></li>
+      <li><h3>Designs first</h3><p>It runs <code>/architect</code>. It sketches two designs and picks the simpler one. For a large or contested design, it runs <code>/arena</code>, where several models try and the best parts are merged.</p></li>
       <li><h3>Plans the work</h3><p>It writes what must happen first, what can run in parallel, and what must not overlap.</p></li>
       <li><h3>Hands off the code</h3><p>A subagent writes the code with a clear scope and clear success criteria.</p></li>
       <li><h3>Verifies</h3><p>It checks the real app, not the build log. "Inconclusive" is not a pass.</p></li>
@@ -390,6 +391,7 @@ keep a decision log. don't ask me before committing.
       <tr><td><code>/ketchup-video</code></td><td>The same catch-up, as a short video of slides with subtitles.</td><td><code>/ketchup-video</code></td></tr>
       <tr><td><code>/in-your-own-words</code></td><td>You want the agent to repeat your goal back before it starts. <code>poteto-mode</code> now does this by itself on its first message.</td><td><code>/in-your-own-words</code></td></tr>
       <tr><td><code>/sharpen</code></td><td>You want your prompt made deeper before you send it. It hands back a rewritten prompt and does not do the task.</td><td><code>/sharpen &lt;your prompt&gt;</code></td></tr>
+      <tr><td><code>/reframe</code></td><td>You don't know the expert words for what you're building. It teaches them and rewrites your description with them.</td><td><code>/reframe &lt;what you're building&gt;</code></td></tr>
       <tr><td><code>/grill-me</code></td><td>You want your plan questioned until every decision is settled.</td><td><code>/grill-me &lt;plan or idea&gt;</code></td></tr>
       <tr><td><code>/architect</code></td><td>You want the design settled before code.</td><td><code>/architect &lt;change&gt;. stop and show me before implementing.</code></td></tr>
       <tr><td><code>/arena</code></td><td>You want several attempts at one decision, then the best parts merged.</td><td><code>/arena &lt;decision&gt;. 3 candidates.</code></td></tr>
@@ -403,6 +405,7 @@ keep a decision log. don't ask me before committing.
       <tr><td><code>/show-me-your-work</code></td><td>You want a decision log to review later.</td><td><code>/show-me-your-work keep a log i can review.</code></td></tr>
       <tr><td><code>/unslop</code></td><td>Text reads like AI wrote it.</td><td><code>/unslop the readme changes.</code></td></tr>
       <tr><td><code>/no-comments</code></td><td>Clean code comments before review.</td><td><code>/no-comments the diff.</code></td></tr>
+      <tr><td><code>/no-prose</code></td><td>Your agent instructions grew long. It turns rules into checks and keeps only text that proves it helps.</td><td><code>/no-prose AGENTS.md and the skills folder.</code></td></tr>
       <tr><td><code>/correct</code></td><td>The agent keeps making the same mistake. Make it impossible.</td><td><code>/correct it keeps &lt;mistake&gt;.</code></td></tr>
       <tr><td><code>/reflect</code></td><td>A long task finished. Save the lessons into the skills.</td><td><code>/reflect that took too long. capture what we learned.</code></td></tr>
       <tr><td><code>/automate-me</code></td><td>You want your own mode, built from how you work.</td><td><code>/automate-me</code></td></tr>

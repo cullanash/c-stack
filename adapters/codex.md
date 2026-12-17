@@ -18,8 +18,9 @@ Read `AGENTS.md` first. This file maps Cursor words in the skills to Codex (CLI 
 | `readonly: true` | Use the built-in `explorer` agent, and tell it not to edit files. |
 | `subagent_type: "poteto-agent"` | Use the custom agent `poteto-agent`. If it is not installed, use `worker` and tell it to read `<cstack root>/agents/poteto-agent.md` first. |
 | `subagent_type: "Comment Sicko"` or `"comment-sicko"` | Use the custom agent `comment-sicko`. If it is not installed, use `worker` and pass it `<cstack root>/agents/comment-sicko.md`. |
-| `model: <tier>` on a `Task` | Pass the model for that tier when you spawn. See "Models". |
-| Reasoning level, effort | Pass the reasoning effort when you spawn (`max`, `xhigh`, `high`, `medium`, `low`). Codex also has `ultra` above `max`. Use it only when the models file says so. |
+| `model: <tier> <level>` on a `Task`, such as `strong high` | Pass the model for that tier and the level as the reasoning effort when you spawn. See "Models". |
+| A `gemini`, `codex`, or `claude` entry | Run it through the relay in `AGENTS.md` ("Cross-vendor entries"). |
+| Reasoning level, effort | Pass the reasoning effort when you spawn (`xhigh`, `high`, `medium`, `low`). No role runs above `xhigh`, so never pass `max` or `ultra`. |
 | Fast mode, `-fast` slug | Ignore. Lower the effort one step if speed matters. |
 | `run_in_background: true` | Spawn the subagents together, keep working, and collect their results before you depend on them. |
 | `readonly: false`, "agent mode" | Ignore. Subagents inherit this session's sandbox and approvals. |
@@ -58,7 +59,7 @@ Codex model names change often, so cstack ships no defaults for them.
 | Tier | Codex model |
 |---|---|
 | `strong` | The `codex strong:` line in `~/.cstack/models.md`. If it is missing, use this session's model. |
-| `fast` | The `codex fast:` line. If it is missing, use this session's model with effort two steps lower. |
+| `fast` | The `codex fast:` line. If it is missing, use this session's model. |
 | `small` | The `codex small:` line. If it is missing, use `fast`. |
 | `inherit` | Leave the model unset. |
 
