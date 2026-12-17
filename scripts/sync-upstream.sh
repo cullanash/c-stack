@@ -156,6 +156,19 @@ for fn in sorted(os.listdir(src)):
         out.write("developer_instructions = %s\n" % json.dumps(body))
 PY
 
+# 6c. The Gemini CLI extension loads agents/ as is, and its agent schema is
+# strict: one unknown frontmatter key and the agent silently fails to load.
+# `gemini extensions validate` does not catch it, so check here.
+gemini_keys=" kind name description display_name tools mcp_servers model temperature max_turns timeout_mins "
+for f in "$root"/agents/*.md; do
+	for key in $(sed -n '2,/^---$/s/^\([A-Za-z_-]*\):.*/\1/p' "$f"); do
+		case "$gemini_keys" in *" $key "*) ;; *)
+			echo "error: $f has frontmatter key '$key', which the Gemini CLI rejects. Put a copy without it in overrides/agents/." >&2
+			exit 1 ;;
+		esac
+	done
+done
+
 # 7. Record the upstream sources. Same repo, same commit for both.
 cat > "$root/UPSTREAM" <<EOF
 source: https://github.com/cursor/plugins/tree/main/pstack

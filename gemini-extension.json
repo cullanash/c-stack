@@ -1,0 +1,6 @@
+{
+  "name": "cstack",
+  "version": "0.6.0",
+  "description": "pstack for the Gemini CLI. Rigorous agent workflows (poteto-mode, playbooks, principles) with a small adapter per app.",
+  "contextFileName": "GEMINI.md"
+}
